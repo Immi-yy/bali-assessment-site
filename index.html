@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三八维力测评量表</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB',sans-serif;background:#f5f4f0;color:#1a1a18;min-height:100vh}
+.wrap{max-width:700px;margin:0 auto;padding:2rem 1.25rem}
+.screen{display:none}.screen.active{display:block}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 10px;border-radius:20px;letter-spacing:.04em}
+.dim-badge{font-size:12px;color:#5f5e5a;padding:4px 12px;border:.5px solid rgba(0,0,0,.15);border-radius:20px;display:inline-block}
+.progress-bar{height:3px;background:rgba(0,0,0,.1);border-radius:2px;margin:1.5rem 0}
+.progress-fill{height:100%;border-radius:2px;background:#1a1a18;transition:width .4s ease}
+.q-card{background:#eeede8;border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1rem}
+.q-text{font-size:15px;color:#1a1a18;line-height:1.65;margin-bottom:1rem}
+.scale-row{display:flex;gap:6px}
+.scale-labels{display:flex;justify-content:space-between;font-size:11px;color:#888780;margin-top:5px}
+.scale-btn{flex:1;height:36px;border:.5px solid rgba(0,0,0,.15);border-radius:8px;background:#fff;cursor:pointer;font-size:13px;font-weight:500;color:#888780;transition:all .15s}
+.scale-btn:hover{border-color:rgba(0,0,0,.4);color:#1a1a18}
+.scale-btn.sel{background:#1a1a18;color:#fff;border-color:#1a1a18}
+.btn-primary{width:100%;padding:12px;border:none;border-radius:8px;background:#1a1a18;color:#fff;font-size:15px;font-weight:500;cursor:pointer;margin-top:1.5rem;transition:opacity .15s}
+.btn-primary:hover{opacity:.82}.btn-primary:disabled{opacity:.3;cursor:not-allowed}
+.btn-outline{width:100%;padding:11px;border:.5px solid rgba(0,0,0,.25);border-radius:8px;background:transparent;color:#1a1a18;font-size:15px;cursor:pointer;margin-top:.75rem}
+.btn-outline:hover{background:#eeede8}
+.dim-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:1.5rem 0}
+.dim-card{background:#eeede8;border-radius:12px;padding:1rem 1.25rem}
+.dim-name{font-size:15px;font-weight:500;margin-bottom:2px}
+.dim-score-txt{font-size:13px;color:#888780}
+.dim-bar{height:4px;border-radius:2px;background:rgba(0,0,0,.1);margin-top:8px}
+.dim-fill{height:100%;border-radius:2px;transition:width .6s ease}
+.state-box{border:.5px solid rgba(0,0,0,.15);border-radius:12px;padding:1.5rem;margin:1rem 0}
+.state-word{font-size:28px;font-weight:500;letter-spacing:.05em}
+.h1{font-size:22px;font-weight:500;line-height:1.3;margin-bottom:.5rem}
+.h2{font-size:17px;font-weight:500;margin-bottom:.75rem}
+.muted{font-size:14px;color:#888780;line-height:1.6}
+.row-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+.metric-card{background:#eeede8;border-radius:8px;padding:.875rem 1rem}
+.divider{height:.5px;background:rgba(0,0,0,.1);margin:1.5rem 0}
+.report-section{margin-bottom:2rem}
+.rpt-label{font-size:12px;font-weight:500;color:#888780;letter-spacing:.08em;margin-bottom:.875rem;padding-bottom:.5rem;border-bottom:.5px solid rgba(0,0,0,.1)}
+.report-body{font-size:15px;line-height:1.85;color:#1a1a18}
+.report-body p{margin-bottom:1rem}.report-body p:last-child{margin-bottom:0}
+.highlight-box{background:#eeede8;border-radius:10px;padding:1.25rem 1.5rem;margin:.5rem 0}
+.highlight-box p{font-size:15px;line-height:1.75;color:#1a1a18;margin:0}
+.scenario-card{border:.5px solid rgba(0,0,0,.12);border-radius:10px;padding:1.25rem;margin:.75rem 0}
+.scenario-label{font-size:11px;color:#888780;margin-bottom:.5rem;font-weight:500;letter-spacing:.05em}
+.scenario-text{font-size:14px;line-height:1.75;color:#1a1a18}
+.archetype-banner{background:#1a1a18;color:#f5f4f0;border-radius:14px;padding:2rem;margin-bottom:1.5rem;text-align:center}
+.archetype-name{font-size:36px;font-weight:500;letter-spacing:.06em;margin-bottom:.5rem}
+.archetype-sub{font-size:14px;color:rgba(245,244,240,.55);line-height:1.6}
+.loading-wrap{text-align:center;padding:4rem 0}
+.loading-dots{display:inline-flex;gap:5px;align-items:center;margin-bottom:1.25rem}
+.loading-dots span{width:7px;height:7px;border-radius:50%;background:#c4c3bf;animation:dot 1.2s infinite}
+.loading-dots span:nth-child(2){animation-delay:.2s}
+.loading-dots span:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.tab-row{display:flex;gap:6px;margin-bottom:1.5rem;flex-wrap:wrap}
+.tab-btn{padding:6px 14px;border-radius:20px;font-size:13px;cursor:pointer;border:.5px solid rgba(0,0,0,.15);background:transparent;color:#888780;transition:all .15s}
+.tab-btn.active{background:#1a1a18;color:#fff;border-color:#1a1a18}
+.tab-pane{display:none}.tab-pane.active{display:block}
+.growth-row{display:flex;gap:12px;padding:1rem 0;border-bottom:.5px solid rgba(0,0,0,.08)}
+.growth-row:last-child{border-bottom:none}
+.growth-num{width:24px;height:24px;border-radius:50%;background:#1a1a18;color:#f5f4f0;font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.growth-title{font-size:14px;font-weight:500;margin-bottom:3px}
+.growth-desc{font-size:13px;color:#888780;line-height:1.65}
+.err-box{background:rgba(226,75,74,.07);border:.5px solid rgba(226,75,74,.18);border-radius:10px;padding:1rem 1.25rem;font-size:14px;color:#a32d2d;line-height:1.6}
+.back-btn{background:none;border:.5px solid rgba(0,0,0,.15);border-radius:20px;padding:5px 13px;font-size:12px;cursor:pointer;color:#888780}
+.back-btn:hover{background:#eeede8}
+
+@media(prefers-color-scheme:dark){
+  body{background:#1c1c1a;color:#e8e7e2}
+  .q-card,.dim-card,.metric-card,.highlight-box{background:#2c2c2a}
+  .scale-btn{background:#2c2c2a;color:#888780;border-color:rgba(255,255,255,.12)}
+  .scale-btn:hover{border-color:rgba(255,255,255,.4);color:#e8e7e2}
+  .scale-btn.sel{background:#e8e7e2;color:#1c1c1a;border-color:#e8e7e2}
+  .btn-primary{background:#e8e7e2;color:#1c1c1a}
+  .btn-outline{border-color:rgba(255,255,255,.2);color:#e8e7e2}
+  .btn-outline:hover{background:#2c2c2a}
+  .dim-badge{color:#888780;border-color:rgba(255,255,255,.12)}
+  .progress-bar,.dim-bar{background:rgba(255,255,255,.1)}
+  .progress-fill{background:#e8e7e2}
+  .state-box,.scenario-card{border-color:rgba(255,255,255,.12)}
+  .divider,.rpt-label{border-color:rgba(255,255,255,.1)}
+  .growth-row{border-color:rgba(255,255,255,.08)}
+  .archetype-banner{background:#e8e7e2;color:#1c1c1a}
+  .archetype-sub{color:rgba(28,28,26,.45)}
+  .growth-num{background:#e8e7e2;color:#1c1c1a}
+  .back-btn{border-color:rgba(255,255,255,.15);color:#888780}
+  .back-btn:hover{background:#2c2c2a}
+  .tab-btn{border-color:rgba(255,255,255,.15);color:#888780}
+  .tab-btn.active{background:#e8e7e2;color:#1c1c1a;border-color:#e8e7e2}
+  .err-box{background:rgba(226,75,74,.1);color:#f09595;border-color:rgba(226,75,74,.25)}
+  .h1,.h2,.dim-name,.state-word,.report-body,.growth-title,.scenario-text,.highlight-box p{color:#e8e7e2}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- INTRO -->
+<div class="screen active" id="s-intro">
+  <div style="padding:1rem 0 .5rem">
+    <p class="tag" style="background:#eeede8;color:#888780;margin-bottom:1.25rem">三八维力 · 叠加维力</p>
+    <h1 class="h1">心理维度测评量表</h1>
+    <p class="muted" style="margin:.75rem 0 1.5rem">共 32 题，评估 8 个核心心理维度，完成后生成你的专属图谱；AI 深度解析报告功能敬请期待。</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1.5rem">
+      <div class="metric-card"><p style="font-size:22px;font-weight:500">8</p><p class="muted" style="font-size:12px">核心维度</p></div>
+      <div class="metric-card"><p style="font-size:22px;font-weight:500">32</p><p class="muted" style="font-size:12px">测评题目</p></div>
+      <div class="metric-card"><p style="font-size:22px;font-weight:500">~5</p><p class="muted" style="font-size:12px">分钟完成</p></div>
+      <div class="metric-card"><p style="font-size:22px;font-weight:500">AI</p><p class="muted" style="font-size:12px">敬请期待</p></div>
+    </div>
+    <div class="q-card" style="margin-bottom:1.5rem">
+      <p style="font-size:13px;color:#888780;line-height:1.65">请根据<strong style="color:#1a1a18">真实的近期状态</strong>作答，选择最符合实际的选项，无需过度思考。</p>
+    </div>
+    <button class="btn-primary" onclick="startQuiz()">开始测评 →</button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="screen" id="s-quiz">
+  <div class="row-top">
+    <span id="dim-badge" class="dim-badge">启动力</span>
+    <span style="font-size:13px;color:#888780" id="q-counter">1 / 8</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+  <div id="qs-container"></div>
+  <button class="btn-primary" id="btn-next" onclick="nextDim()" disabled>下一维度 →</button>
+  <p style="text-align:center;font-size:12px;color:#888780;margin-top:.75rem">请完成本组全部 4 题后继续</p>
+</div>
+
+<!-- RESULT -->
+<div class="screen" id="s-result">
+  <p class="tag" style="background:#eeede8;color:#888780;margin-bottom:1rem">测评完成</p>
+  <h1 class="h1" style="margin-bottom:.25rem">你的维度图谱</h1>
+  <p class="muted" style="margin-bottom:1.5rem">八大维度量化评分 · 叠加状态分析</p>
+  <div style="position:relative;width:100%;height:300px;margin:1.5rem 0">
+    <canvas id="radarChart" role="img" aria-label="八维度雷达图"></canvas>
+  </div>
+  <div class="dim-grid" id="dim-grid"></div>
+  <h2 class="h2" style="margin-top:1.5rem">主导叠加状态</h2>
+  <div id="state-cards"></div>
+  <div class="divider"></div>
+  <button class="btn-primary" disabled title="该功能后续开放">AI 深度解析报告（敬请期待）</button>
+  <button class="btn-outline" onclick="restart()">重新测评</button>
+</div>
+
+<!-- REPORT -->
+<div class="screen" id="s-report">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:1.5rem">
+    <button class="back-btn" onclick="goBack()">← 返回图谱</button>
+    <span class="tag" style="background:#eeede8;color:#888780">AI 深度解析报告</span>
+  </div>
+
+  <div id="rpt-loading" class="loading-wrap">
+    <div class="loading-dots"><span></span><span></span><span></span></div>
+    <p id="loading-msg" class="muted">正在分析你的维度数据…</p>
+  </div>
+
+  <div id="rpt-error" style="display:none">
+    <div class="err-box" id="err-msg"></div>
+    <button class="btn-outline" style="margin-top:1rem" onclick="generateReport()">重新生成</button>
+  </div>
+
+  <div id="rpt-body" style="display:none">
+    <div class="archetype-banner">
+      <div class="archetype-name" id="r-archetype-name"></div>
+      <div class="archetype-sub" id="r-archetype-sub"></div>
+    </div>
+
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="tab('overview',this)">整体画像</button>
+      <button class="tab-btn" onclick="tab('strengths',this)">核心优势</button>
+      <button class="tab-btn" onclick="tab('blindspot',this)">盲区风险</button>
+      <button class="tab-btn" onclick="tab('scenarios',this)">真实场景</button>
+      <button class="tab-btn" onclick="tab('growth',this)">成长路径</button>
+    </div>
+
+    <!-- 整体画像 -->
+    <div class="tab-pane active" id="pane-overview">
+      <div class="report-section">
+        <p class="rpt-label">你是谁</p>
+        <div class="report-body" id="r-overview"></div>
+      </div>
+      <div class="report-section">
+        <p class="rpt-label">你的核心矛盾</p>
+        <div class="highlight-box"><p id="r-tension"></p></div>
+      </div>
+    </div>
+
+    <!-- 核心优势 -->
+    <div class="tab-pane" id="pane-strengths">
+      <div class="report-section">
+        <p class="rpt-label">你天生擅长的事</p>
+        <div class="report-body" id="r-strengths"></div>
+      </div>
+      <div class="report-section">
+        <p class="rpt-label">最强维度组合</p>
+        <div id="r-combos"></div>
+      </div>
+    </div>
+
+    <!-- 盲区风险 -->
+    <div class="tab-pane" id="pane-blindspot">
+      <div class="report-section">
+        <p class="rpt-label">你容易踩的坑</p>
+        <div class="report-body" id="r-blindspot"></div>
+      </div>
+      <div class="report-section">
+        <p class="rpt-label">最需要警惕的模式</p>
+        <div class="highlight-box"><p id="r-risk"></p></div>
+      </div>
+    </div>
+
+    <!-- 真实场景 -->
+    <div class="tab-pane" id="pane-scenarios">
+      <div class="report-section">
+        <p class="rpt-label">在工作中</p>
+        <div class="scenario-card"><p class="scenario-label">你的典型表现</p><p class="scenario-text" id="r-work"></p></div>
+      </div>
+      <div class="report-section">
+        <p class="rpt-label">在关系里</p>
+        <div class="scenario-card"><p class="scenario-label">你的典型表现</p><p class="scenario-text" id="r-relation"></p></div>
+      </div>
+      <div class="report-section">
+        <p class="rpt-label">在压力下</p>
+        <div class="scenario-card"><p class="scenario-label">你的典型表现</p><p class="scenario-text" id="r-stress"></p></div>
+      </div>
+    </div>
+
+    <!-- 成长路径 -->
+    <div class="tab-pane" id="pane-growth">
+      <div class="report-section">
+        <p class="rpt-label">最值得突破的方向</p>
+        <div id="r-growth-list"></div>
+      </div>
+      <div class="report-section">
+        <p class="rpt-label">给你的一句话</p>
+        <div class="highlight-box"><p id="r-quote" style="font-size:16px;font-weight:500;line-height:1.75"></p></div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-outline" style="margin-top:1.5rem" onclick="restart()">重新测评</button>
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const DIMS=[
+  {key:'c',name:'启动力',desc:'想到就能做到的内在推力',color:'#E24B4A'},
+  {key:'g',name:'共情力',desc:'感受他人、与人真心靠近的能力',color:'#7F77DD'},
+  {key:'f',name:'洞察力',desc:'看穿问题本质、不被表象迷惑的能力',color:'#1D9E75'},
+  {key:'z',name:'抗压力',desc:'扛得住压力、不轻易崩的内心厚度',color:'#378ADD'},
+  {key:'x',name:'表达力',desc:'把想法说清楚、打开与外界连接的能力',color:'#EF9F27'},
+  {key:'s',name:'定力',desc:'知道自己是谁、不轻易被动摇的内核',color:'#D85A30'},
+  {key:'l',name:'变通力',desc:'遇到变化能调整、不死磕一条路的弹性',color:'#D4537E'},
+  {key:'d',name:'规划力',desc:'把事情排好顺序、按计划推进的能力',color:'#639922'},
+];
+const QS={
+  c:['做了决定后，我通常能立刻开始行动，很少拖延。','我不需要他人督促，就能主动推进自己的任务。','我的行动力主要来自内心驱动，而非外部压力。','面对新任务，我很少出现启动困难或拖延现象。'],
+  g:['我能迅速感知他人情绪的微妙变化。','与他人建立真实的情感连接，对我来说很自然。','我真心关心身边人的感受，而不只是表面应付。','在群体中，我能让大家感到被理解和接纳。'],
+  f:['面对复杂问题，我善于拆解并找到核心本质。','我能发现别人忽视的底层逻辑和规律。','做判断时，我依赖深度分析，而非单纯靠感觉。','我能清晰区分事物的表象与本质，不容易被迷惑。'],
+  z:['在高压环境下，我仍能保持内心的稳定。','我能接纳负面情绪，而不被它完全淹没。','即使处境困难，我的内心仍有承接和消化的空间。','我很少因压力崩溃，或产生完全失控的情绪。'],
+  x:['我善于清晰地向外表达自己的想法和感受。','与不同类型的人沟通，对我来说没有太大障碍。','我会主动建立和维护社交关系，而非被动等待。','我的表达通常能被他人准确理解和接收。'],
+  s:['我有清晰的自我认知和核心价值观。','外界评价或压力，不会轻易动摇我的立场。','我知道自己是谁，不需要依赖他人认可来定义自己。','在混乱或不确定中，我仍能保持清晰的自我方向感。'],
+  l:['面对突发变化，我能灵活调整，而不慌乱。','当原计划失败，我能快速找到新的方向和方法。','我不固守单一方式，善于根据情境灵活变通。','面对不确定性，我保持开放心态，而非焦虑抗拒。'],
+  d:['我做事有清晰的计划和步骤，不喜欢无序推进。','我习惯将混乱的信息整理成有序的结构和逻辑。','我的行动通常遵循优先级和节奏安排。','我能将复杂事务分解成有序、可执行的步骤。'],
+};
+const STATES={
+  'c-c':['果决','迟滞','强迫','瘫痪'],'c-g':['果决','统行','盲从','孤绝'],'c-f':['创见','再执','空想','木量'],
+  'c-z':['勃发','盲进','隐忍','压抑'],'c-x':['破局','真冲','敷衍','切断'],'c-s':['相当','趋仅','固着','退行'],
+  'c-l':['真知','强攻','回避','瘫软'],'c-d':['践行','盲冲','空排','错乱'],
+  'g-c':['共情','共情','趋利','掣肘'],'g-g':['博爱','讨好','孤离','反噬'],'g-f':['体察','信极','旁观','偏执'],
+  'g-z':['抚慰','极度','铁石','漠视'],'g-x':['神会','缄默','浮交','排斥'],'g-s':['热络','依附','操纵','凄冷'],
+  'g-l':['融和','压从','伪善','冷漠'],'g-d':['默契','泛情','刻薄','嫌恶'],
+  'f-c':['明晰','迟认','武断','偏激'],'f-g':['洞察','审视','感性','偏见'],'f-f':['透析','拖察','疏漏','盲视'],
+  'f-z':['觉察','苟判','糊涂','固执'],'f-x':['幽深','认知','掩饰','诡辩'],'f-s':['真知','参谋','专横','狂妄'],
+  'f-l':['事理','解构','投机','迷茫'],'f-d':['究理','压抑','教条','谬误'],
+  'z-c':['蓄力','运筹','隐忍','暴怒'],'z-g':['宽恕','运筹','排斥','依赖'],'z-f':['内省','纵容','挑剔','内耗'],
+  'z-z':['涵容','强撑','脆弱','脆弱'],'z-x':['涵养','容忍','宣泄','幽闭'],'z-s':['底蕴','顺从','逞强','死亡'],
+  'z-l':['柔韧','麻木','退缩','抑郁'],'z-d':['稳定','官守','慌乱','沉重'],
+  'x-c':['倡导','清淡','阻碍','封闭'],'x-g':['信望','泛交','虚交','隔阂'],'x-f':['传导','泄通','嘲讽','闭塞'],
+  'x-x':['兼容','索取','障碍','闭关'],'x-s':['开放','极致','禁锢','孤立'],'x-l':['流转','散漫','集权','垄断'],
+  'x-d':['螺旋','耗散','扭杀','推搡'],
+  's-c':['统帅','悬空','针对','螺纹'],'s-g':['统领','支配','僭越','瘫痪'],'s-f':['睿智','专断','参谋','孤独'],
+  's-z':['担当','授权','推诿','推诿'],'s-x':['主权','专权','通达','孤立'],'s-s':['核心','越权','自卑','极权'],
+  's-l':['柔韧','刚硬','伪装','坍塌'],'s-d':['定锚','专制','僭越','虚弱'],
+  'l-c':['变通','游击','磁从','暴动'],'l-g':['化机','极变','愚钝','溃决'],'l-f':['机变','逝离','偏执','绞诈'],
+  'l-z':['融合','单极','拘执','胶着'],'l-x':['融通','混沌','拘谨','静平'],'l-s':['延展','极荡','封堵','退缩'],
+  'l-d':['迂回','漫溢','固化','冰封'],
+  'd-c':['执行','拖延','蛮干','火灼'],'d-g':['共鸣','教条','敷衍','瘫痪'],'d-f':['审视','教条','无端','失序'],
+  'd-z':['笃实','冗余','无度','错乱'],'d-x':['纲线','钳制','涣散','崩盘'],'d-s':['节权','钳制','崩溃','违规'],
+  'd-l':['节律','僵化','漂变','无主'],'d-d':['秩序','躺平','无序','混沌'],
+};
+const STATE_INFO=[
+  {label:'正正',sub:'双维强势',color:'#0F6E56',bg:'rgba(29,158,117,.1)'},
+  {label:'正负',sub:'主强辅弱',color:'#185FA5',bg:'rgba(55,138,221,.1)'},
+  {label:'负正',sub:'主弱辅强',color:'#854F0B',bg:'rgba(239,159,39,.1)'},
+  {label:'负负',sub:'双维受限',color:'#993C1D',bg:'rgba(226,75,74,.1)'},
+];
+
+let curDim=0,answers={},radarInst=null,loadTimer=null;
+const LOAD_MSGS=['正在分析你的维度数据…','正在识别你的人格结构…','正在生成专属洞察…','正在撰写你的故事…'];
+
+function $i(id){return document.getElementById(id)}
+function show(id){$i(id).classList.add('active')}
+function hide(id){$i(id).classList.remove('active')}
+
+function startQuiz(){curDim=0;answers={};showDim();hide('s-intro');show('s-quiz')}
+
+function showDim(){
+  const d=DIMS[curDim];
+  $i('dim-badge').textContent=d.name+' — '+d.desc;
+  $i('q-counter').textContent=(curDim+1)+' / 8';
+  $i('prog').style.width=(curDim/8*100)+'%';
+  if(!answers[d.key])answers[d.key]=[0,0,0,0];
+  $i('qs-container').innerHTML=QS[d.key].map((q,i)=>`
+    <div class="q-card">
+      <p class="q-text"><span style="color:#888780;font-size:13px">${i+1}. </span>${q}</p>
+      <div class="scale-row">${[1,2,3,4,5].map(v=>`<button class="scale-btn ${answers[d.key][i]===v?'sel':''}" onclick="pick(${i},${v},this)">${v}</button>`).join('')}</div>
+      <div class="scale-labels"><span>完全不符合</span><span>非常符合</span></div>
+    </div>`).join('');
+  checkDone();
+}
+
+function pick(qi,val,btn){
+  const d=DIMS[curDim];answers[d.key][qi]=val;
+  btn.closest('.q-card').querySelectorAll('.scale-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');checkDone();
+}
+
+function checkDone(){
+  const d=DIMS[curDim];
+  const ok=answers[d.key]&&answers[d.key].every(v=>v>0);
+  $i('btn-next').disabled=!ok;
+  $i('btn-next').textContent=curDim<7?'下一维度 →':'查看结果 →';
+}
+
+function nextDim(){if(curDim<7){curDim++;showDim()}else{showResult()}}
+
+function score(key){return(answers[key]||[3,3,3,3]).reduce((a,b)=>a+b,0)}
+function isPos(key){return score(key)>=13}
+
+function showResult(){
+  hide('s-quiz');show('s-result');
+  const scores=DIMS.map(d=>({...d,s:score(d.key),pct:Math.round(score(d.key)/20*100)}));
+  const sorted=[...scores].sort((a,b)=>b.s-a.s);
+  const dark=matchMedia('(prefers-color-scheme:dark)').matches;
+  const gc=dark?'rgba(255,255,255,.1)':'rgba(0,0,0,.08)';
+  const tc=dark?'rgba(255,255,255,.55)':'rgba(0,0,0,.45)';
+  const fc=dark?'rgba(127,119,221,.22)':'rgba(127,119,221,.13)';
+  if(radarInst){radarInst.destroy();radarInst=null}
+  radarInst=new Chart($i('radarChart'),{
+    type:'radar',
+    data:{labels:DIMS.map(d=>d.name),datasets:[{label:'评分',data:DIMS.map(d=>score(d.key)),backgroundColor:fc,borderColor:'#7F77DD',borderWidth:2,pointBackgroundColor:'#7F77DD',pointRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,scales:{r:{min:0,max:20,ticks:{stepSize:5,color:tc,font:{size:10},backdropColor:'transparent'},grid:{color:gc},angleLines:{color:gc},pointLabels:{color:dark?'rgba(255,255,255,.7)':'rgba(0,0,0,.6)',font:{size:12}}}},plugins:{legend:{display:false}}}
+  });
+  $i('dim-grid').innerHTML=scores.map(d=>`
+    <div class="dim-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span class="dim-name">${d.name}</span>
+        <span style="font-size:11px;padding:2px 8px;border-radius:20px;background:${isPos(d.key)?'rgba(29,158,117,.12)':'rgba(226,75,74,.1)'};color:${isPos(d.key)?'#0F6E56':'#993C1D'}">${isPos(d.key)?'正':'负'}</span>
+      </div>
+      <p class="dim-score-txt">${d.pct}% · ${d.desc}</p>
+      <div class="dim-bar"><div class="dim-fill" style="width:${d.pct}%;background:${d.color}"></div></div>
+    </div>`).join('');
+  const mkCard=(m,s2,large)=>{
+    const k=m.key+'-'+s2.key,arr=STATES[k]||['—','—','—','—'];
+    const mp=isPos(m.key),sp=isPos(s2.key);
+    const idx=mp&&sp?0:mp&&!sp?1:!mp&&sp?2:3;
+    const si=STATE_INFO[idx];
+    if(large)return`<div class="state-box"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem"><div><p style="font-size:12px;color:#888780;margin-bottom:4px">${m.name} × ${s2.name}</p><p class="state-word">${arr[idx]}</p></div><span class="tag" style="background:${si.bg};color:${si.color};margin-top:4px">${si.label} · ${si.sub}</span></div><div style="border-top:.5px solid rgba(0,0,0,.1);padding-top:.75rem;display:grid;grid-template-columns:1fr 1fr;gap:8px">${arr.map((w,i)=>`<div style="display:flex;gap:6px;align-items:center"><span style="font-size:10px;color:${STATE_INFO[i].color};min-width:24px">${STATE_INFO[i].label}</span><span style="font-size:13px;color:${i===idx?'#1a1a18':'#888780'};font-weight:${i===idx?500:400}">${w}</span></div>`).join('')}</div></div>`;
+    return`<div style="border:.5px solid rgba(0,0,0,.15);border-radius:8px;padding:1rem;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center"><div><p style="font-size:11px;color:#888780">${m.name} × ${s2.name}</p><p style="font-size:20px;font-weight:500;margin-top:2px">${arr[idx]}</p></div><span class="tag" style="background:${si.bg};color:${si.color};font-size:11px">${si.label}</span></div></div>`;
+  };
+  let h=mkCard(sorted[0],sorted[1],true);
+  h+=`<p class="muted" style="font-size:13px;margin:.75rem 0 .5rem">延伸叠加分析</p>`;
+  h+=mkCard(sorted[0],sorted[2],false);
+  h+=mkCard(sorted[1],sorted[0],false);
+  $i('state-cards').innerHTML=h;
+}
+
+function tab(id,btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  $i('pane-'+id).classList.add('active');
+}
+
+function goBack(){hide('s-report');show('s-result')}
+
+function goReport(){
+  hide('s-result');show('s-report');
+  $i('rpt-loading').style.display='block';
+  $i('rpt-error').style.display='none';
+  $i('rpt-body').style.display='none';
+  generateReport();
+}
+
+function buildPrompt(){
+  const sc=DIMS.map(d=>({name:d.name,key:d.key,s:score(d.key),pct:Math.round(score(d.key)/20*100),pos:isPos(d.key)}));
+  const sorted=[...sc].sort((a,b)=>b.s-a.s);
+  const pos=sc.filter(d=>d.pos).map(d=>d.name).join('、');
+  const neg=sc.filter(d=>!d.pos).map(d=>d.name).join('、')||'无';
+  const t3=sorted.slice(0,3).map(d=>`${d.name}(${d.pct}%)`).join('、');
+  const b3=sorted.slice(-3).map(d=>`${d.name}(${d.pct}%)`).join('、');
+  const k=sorted[0].key+'-'+sorted[1].key;
+  const arr=STATES[k]||['—','—','—','—'];
+  const mp=isPos(sorted[0].key),sp=isPos(sorted[1].key);
+  const si=mp&&sp?0:mp&&!sp?1:!mp&&sp?2:3;
+  return`你是一位深谙人格心理学的分析师，同时拥有优秀的中文写作能力，擅长把专业洞见用通俗、有温度、有画面感的语言表达出来。
+
+请根据以下三八维力测评结果，生成一份深度个人分析报告。严格输出JSON，不要有任何多余文字、不要用markdown代码块包裹。
+
+## 测评数据
+
+正向维度（≥65%）：${pos}
+负向维度（<65%）：${neg}
+
+各维度评分：
+${sc.map(d=>`- ${d.name}：${d.pct}%（${d.pos?'正':'负'}）`).join('\n')}
+
+最高三维：${t3}
+最低三维：${b3}
+主导叠加对：${sorted[0].name} × ${sorted[1].name} → 状态词「${arr[si]}」
+
+## 维度含义
+- 启动力：想到就能做到的内在推力
+- 共情力：感受他人、与人真心靠近的能力
+- 洞察力：看穿问题本质、不被表象迷惑的能力
+- 抗压力：扛得住压力、不轻易崩的内心厚度
+- 表达力：把想法说清楚、打开与外界连接的能力
+- 定力：知道自己是谁、不轻易被动摇的内核
+- 变通力：遇到变化能调整、不死磕一条路的弹性
+- 规划力：把事情排好顺序、按计划推进的能力
+
+## 报告写作要求
+- 语言通俗、有温度、有画面感，像一个真正懂你的朋友在说话
+- 宏观画像与微观日常细节并重，既说清"你是什么人"，也说出"你在具体情境里会怎么做"
+- 真实诚恳：既肯定优势，也直接指出盲区，不只说好话
+- 正向维度越多越高，说明该方面越强；负向或低分维度是盲区和风险所在
+
+请严格按以下JSON结构输出（所有字段必须填充，不能为空，p标签用于分段）：
+
+{"archetype_name":"用2-4个字给这个人格取一个有诗意且贴切的名字","archetype_sub":"一句话20字以内描述核心特质","overview":"整体画像4段，每段100-150字，第一段用比喻或画面开头，用<p>标签分段","tension":"1-2句话点出最核心的内在矛盾，要具体不要抽象","strengths":"核心优势3段每段80-120字聚焦最高2-3维度带来的天赋，有日常场景举例，用<p>标签分段","combos":[{"pair":"维度A × 维度B","state":"状态词","desc":"这组合在现实中如何体现，50字以内"},{"pair":"维度C × 维度D","state":"状态词","desc":"这组合在现实中如何体现，50字以内"}],"blindspot":"盲区风险2-3段每段80-120字针对负向低分维度说清楚会踩什么坑举真实例子，用<p>标签分段","risk":"最需警惕的单一行为模式，非常具体，让人读了有「说的就是我」的感觉，80字以内","work":"工作场景典型表现3-4个具体细节有画面感120-150字","relation":"亲密关系友情中的典型表现3-4个具体细节有画面感120-150字","stress":"压力危机时刻的典型表现包括积极反应和潜在失控点120-150字","growth":[{"title":"成长方向1标题6字以内","desc":"具体可操作建议不要大道理60-80字"},{"title":"成长方向2标题6字以内","desc":"具体可操作建议不要大道理60-80字"},{"title":"成长方向3标题6字以内","desc":"具体可操作建议不要大道理60-80字"}],"quote":"给这个人的一句话像朋友说的有温度有力量20-30字"};
+}`;
+}
+
+let loadIdx=0;
+async function generateReport(){
+  loadIdx=0;
+  $i('loading-msg').textContent=LOAD_MSGS[0];
+  clearInterval(loadTimer);
+  loadTimer=setInterval(()=>{loadIdx=(loadIdx+1)%LOAD_MSGS.length;$i('loading-msg').textContent=LOAD_MSGS[loadIdx];},2200);
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:3000,messages:[{role:'user',content:buildPrompt()}]})
+    });
+    clearInterval(loadTimer);
+    const data=await res.json();
+    if(!res.ok||!data.content){showErr('API 请求失败：'+(data.error?.message||'未知错误'));return}
+    const raw=data.content.map(b=>b.text||'').join('');
+    let json;
+    try{json=JSON.parse(raw.replace(/```json|```/g,'').trim())}
+    catch(e){showErr('报告解析失败，请重试。');return}
+    render(json);
+  }catch(e){clearInterval(loadTimer);showErr('网络请求失败，请检查连接后重试。')}
+}
+
+function showErr(msg){
+  $i('rpt-loading').style.display='none';
+  $i('rpt-error').style.display='block';
+  $i('err-msg').textContent=msg;
+}
+
+function set(id,val){const el=$i(id);if(el)el.innerHTML=val}
+function setText(id,val){const el=$i(id);if(el)el.textContent=val}
+
+function render(d){
+  $i('rpt-loading').style.display='none';
+  $i('rpt-body').style.display='block';
+  setText('r-archetype-name',d.archetype_name||'—');
+  setText('r-archetype-sub',d.archetype_sub||'—');
+  set('r-overview',d.overview||'');
+  setText('r-tension',d.tension||'');
+  set('r-strengths',d.strengths||'');
+  set('r-blindspot',d.blindspot||'');
+  setText('r-risk',d.risk||'');
+  setText('r-work',d.work||'');
+  setText('r-relation',d.relation||'');
+  setText('r-stress',d.stress||'');
+  setText('r-quote',d.quote||'');
+  if(d.combos?.length){
+    $i('r-combos').innerHTML=d.combos.map(c=>`
+      <div class="scenario-card">
+        <p class="scenario-label">${c.pair} · ${c.state}</p>
+        <p class="scenario-text">${c.desc}</p>
+      </div>`).join('');
+  }
+  if(d.growth?.length){
+    $i('r-growth-list').innerHTML=d.growth.map((g,i)=>`
+      <div class="growth-row">
+        <div class="growth-num">${i+1}</div>
+        <div>
+          <p class="growth-title">${g.title}</p>
+          <p class="growth-desc">${g.desc}</p>
+        </div>
+      </div>`).join('');
+  }
+}
+
+function restart(){
+  ['s-report','s-result','s-quiz'].forEach(hide);
+  show('s-intro');
+  if(radarInst){radarInst.destroy();radarInst=null}
+  clearInterval(loadTimer);
+}
+</script>
+</body>
+</html>
